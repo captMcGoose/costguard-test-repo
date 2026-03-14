@@ -27,7 +27,7 @@ jobs:
           go-version: '1.22'
 
       - name: Build CostGuard
-        working-directory: costguard/costguard
+        working-directory: costguard
         run: go build -o costguard ./cmd/costguard
 
       - name: Create example plan.json
@@ -89,4 +89,4 @@ jobs:
       - name: Run CostGuard
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: ./costguard/costguard/costguard analyze examples/plan.json
+        run: ./costguard/costguard analyze examples/plan.json

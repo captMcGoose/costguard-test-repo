@@ -1,0 +1,92 @@
+name: CostGuard Test
+
+on:
+  pull_request:
+
+jobs:
+  costguard:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      pull-requests: write
+
+    steps:
+      - name: Checkout test repo
+        uses: actions/checkout@v4
+
+      - name: Checkout CostGuard
+        uses: actions/checkout@v4
+        with:
+          repository: captMcGoose/costguard
+          path: costguard
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+
+      - name: Build CostGuard
+        working-directory: costguard
+        run: go build -o costguard ./cmd/costguard
+
+      - name: Create example plan.json
+        run: |
+          mkdir -p examples
+          cat > examples/plan.json <<'EOF'
+          {
+            "resource_changes": [
+              {
+                "address": "aws_db_instance.prod_db",
+                "mode": "managed",
+                "type": "aws_db_instance",
+                "name": "prod_db",
+                "change": {
+                  "actions": ["create"],
+                  "after": {
+                    "instance_class": "db.m6i.large"
+                  }
+                }
+              },
+              {
+                "address": "aws_nat_gateway.main",
+                "mode": "managed",
+                "type": "aws_nat_gateway",
+                "name": "main",
+                "change": {
+                  "actions": ["create"],
+                  "after": {}
+                }
+              },
+              {
+                "address": "aws_ebs_volume.data",
+                "mode": "managed",
+                "type": "aws_ebs_volume",
+                "name": "data",
+                "change": {
+                  "actions": ["update"],
+                  "after": {
+                    "size": 100
+                  }
+                }
+              },
+              {
+                "address": "aws_instance.worker",
+                "mode": "managed",
+                "type": "aws_instance",
+                "name": "worker",
+                "change": {
+                  "actions": ["delete", "create"],
+                  "after": {
+                    "instance_type": "t3.micro"
+                  }
+                }
+              }
+            ]
+          }
+          EOF
+
+      - name: Run CostGuard
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: ./costguard/costguard analyze examples/plan.json

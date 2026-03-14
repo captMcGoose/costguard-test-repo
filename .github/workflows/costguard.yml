@@ -1,3 +1,4 @@
+# .github/workflows/costguard.yml
 name: CostGuard Test
 
 on:
@@ -12,23 +13,8 @@ jobs:
       pull-requests: write
 
     steps:
-      - name: Checkout test repo
+      - name: Checkout repository
         uses: actions/checkout@v4
-
-      - name: Checkout CostGuard
-        uses: actions/checkout@v4
-        with:
-          repository: captMcGoose/costguard
-          path: costguard
-
-      - name: Set up Go
-        uses: actions/setup-go@v5
-        with:
-          go-version: '1.22'
-
-      - name: Build CostGuard
-        working-directory: costguard
-        run: go build -o costguard ./cmd/costguard
 
       - name: Create example plan.json
         run: |
@@ -86,7 +72,14 @@ jobs:
           }
           EOF
 
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+
       - name: Run CostGuard
+        uses: captMcGoose/costguard@main
+        with:
+          plan-file: examples/plan.json
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: ./costguard/costguard analyze examples/plan.json

@@ -5,7 +5,9 @@ terraform {
 provider "aws" {
   region = "us-east-1"
 }
-
+/**
+ * Test comment for demonstration purposes.
+ */
 resource "aws_db_instance" "prod_db" {
   allocated_storage    = 20
   engine               = "postgres"
